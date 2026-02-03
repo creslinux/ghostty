@@ -13,16 +13,16 @@ for pair in "${PAIRS[@]}"; do
   (( merges > MAX_TIER )) && MAX_TIER=$merges
 done
 
-# Count prior commits by PR author on the base branch.
+# Count prior merged PRs by this author into the base branch.
 # Only fetch enough results to determine the tier.
 NEEDED=$((MAX_TIER + 1))
-MERGE_COUNT=$(gh api "repos/${REPO}/commits?author=${PR_AUTHOR}&sha=${BASE_REF}&per_page=${NEEDED}" \
-  --jq 'length' 2>/dev/null || echo 0)
+MERGE_COUNT=$(gh pr list --repo "$REPO" --author "$PR_AUTHOR" --state merged --base "$BASE_REF" \
+  --limit "$NEEDED" --json number --jq 'length' 2>/dev/null || echo 0)
 MERGE_COUNT=$((MERGE_COUNT + 0))
 
 echo "::group::PR Gatekeeper"
 echo "Author:         ${PR_AUTHOR}"
-echo "Prior commits:  ${MERGE_COUNT}"
+echo "Merged PRs:     ${MERGE_COUNT}"
 
 # Author exceeds all configured tiers — no limit.
 if (( MERGE_COUNT > MAX_TIER )); then
@@ -105,7 +105,7 @@ if (( LOC > MAX_LOC )); then
   gh pr comment "$PR_NUMBER" --repo "$REPO" --body-file "$MSG_FILE"
   gh pr close "$PR_NUMBER" --repo "$REPO"
 
-  echo "::error::PR exceeds LOC limit: ${LOC} > ${MAX_LOC} (${MERGE_COUNT} prior commits)"
+  echo "::error::PR exceeds LOC limit: ${LOC} > ${MAX_LOC} (${MERGE_COUNT} prior merged PRs)"
   exit 1
 fi
 
