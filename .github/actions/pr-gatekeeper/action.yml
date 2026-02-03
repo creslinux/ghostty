@@ -8,13 +8,13 @@ inputs:
   close-message:
     description: 'Comment when auto-closing. Placeholders: {loc}, {max_loc}, {merges}, {needed}, {threshold_table}'
     default: |
-      This PR changes {loc} lines of code (limit: {max_loc} for contributors with {merges} prior commits).
+      This PR changes {loc} lines of code (limit: {max_loc} for contributors with {merges} prior merged PRs).
 
-      | Prior Commits | Max LOC |
+      | Merged PRs | Max LOC |
       |---|---|
       {threshold_table}
 
-      Start with a smaller PR to build merge history. After {needed} merged commits, size limits are lifted.
+      Start with a smaller PR to build merge history. After {needed} merged PRs, size limits are lifted.
   token:
     description: 'GitHub token with PR read/write scope'
     default: ${{ github.token }}
@@ -29,8 +29,8 @@ outputs:
   limit:
     description: 'Max LOC for this contributor (-1 if unlimited)'
     value: ${{ steps.gate.outputs.limit }}
-  prior-commits:
-    description: 'Prior commits by this author on base branch'
+  prior-merges:
+    description: 'Prior merged PRs by this author on base branch'
     value: ${{ steps.gate.outputs.prior_commits }}
 
 runs:
